@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include "ecu.h"
+#include "sensor.h"
 
 int main(){
     ECU ecuengine = {0};
+    SensorData sensor;
 
     if(!ecu_init(&ecuengine, 1001)){
         printf("ECU initialization failed!\n");
@@ -18,7 +20,24 @@ int main(){
         return 1;
     }
 
-    if(ecu_set_status(&ecuengine, ECU_STATUS_WARNING)){
+    sensor_data_init(&sensor);
+    printf("sensor data initialized successfully");
+
+    float engine_temperature = read_engine_temperature();
+    float battery_voltage = read_battery_voltage();
+    unsigned int engine_rpm = read_engine_rpm();
+    float vehicle_speed = read_vehicle_speed();
+
+    printf("==========Sensor Data============\n");
+
+    printf("Engine Temperature: %.2f C\n", engine_temperature);
+    printf("Battery Voltage: %.2f V\n", battery_voltage);
+    printf("Engine RPM: %u RPM\n", engine_rpm);
+    printf("Vehicle Speed: %.2f km/h\n", vehicle_speed);
+
+    printf("=====================================\n");
+
+    if(!ecu_set_status(&ecuengine, ECU_STATUS_WARNING)){
         printf("Failed to update ECU status!\n");
         return 1;
     }
