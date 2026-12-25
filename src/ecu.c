@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include "ecu.h"
 
 bool ecu_init(ECU *ecuengine, uint32_t ecu_id){
     if(ecuengine == NULL){
@@ -18,7 +19,7 @@ bool ecu_init(ECU *ecuengine, uint32_t ecu_id){
 bool ecu_set_status(ECU *ecuengine, ECUStatus status){
     if(ecuengine == NULL){
         printf("Memory allocation failed");
-        retur false;
+        return false;
     }
 
     if(!ecuengine->initialized){
@@ -37,11 +38,11 @@ bool ecu_set_status(ECU *ecuengine, ECUStatus status){
 ECUStatus ecu_get_status(const ECU *ecuengine){
     if(ecuengine == NULL){
         printf("Memory allocation failed");
-        return ECU_STATUS_INVALID;
+        return ECU_STATUS_FAULT;
     }
 
     if(!ecuengine->initialized){
-        return ECU_STATUS_INVALID;
+        return ECU_STATUS_FAULT;
     }
 
     return ecuengine->status;
