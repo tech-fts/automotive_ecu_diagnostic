@@ -23,17 +23,17 @@ int main(){
     sensor_data_init(&sensor);
     printf("sensor data initialized successfully");
 
-    float engine_temperature = read_engine_temperature();
-    float battery_voltage = read_battery_voltage();
-    unsigned int engine_rpm = read_engine_rpm();
-    float vehicle_speed = read_vehicle_speed();
+    sensor.engine_temperature = read_engine_temperature();
+    sensor.battery_voltage = read_battery_voltage();
+    sensor.engine_rpm = read_engine_rpm();
+    sensor.vehicle_speed = read_vehicle_speed();
 
     printf("==========Sensor Data============\n");
 
-    printf("Engine Temperature: %.2f C\n", engine_temperature);
-    printf("Battery Voltage: %.2f V\n", battery_voltage);
-    printf("Engine RPM: %u RPM\n", engine_rpm);
-    printf("Vehicle Speed: %.2f km/h\n", vehicle_speed);
+    printf("Engine Temperature: %.2f C\n", sensor.engine_temperature);
+    printf("Battery Voltage: %.2f V\n", sensor.battery_voltage);
+    printf("Engine RPM: %u RPM\n", sensor.engine_rpm);
+    printf("Vehicle Speed: %.2f km/h\n", sensor.vehicle_speed);
 
     printf("=====================================\n");
 
