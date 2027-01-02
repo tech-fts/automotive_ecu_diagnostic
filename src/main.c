@@ -3,6 +3,7 @@
 #include "sensor.h"
 #include "diagnostic.h"
 #include "fault_code.h"
+#include "../data/file.h"
 
 int main(void){
     ECU ecuengine = {0};
@@ -76,17 +77,34 @@ int main(void){
     }
 
     printf("Stored fault records: %zu\n", fault_code_count(fault_count));
-    for (size_t i = 0; i < fault_count; i++) {
-        const FaultCode *fault = fault_code_get(faults, fault_count, faults[i].fault_id);
-        if (fault == NULL) {
-            printf("Failed to retrieve fault record!\n");
+    fault_print_all(faults, fault_count);
+
+    if(fault_count > 0){
+        if(!fault_save_csv(faults, fault_count, "data/fault_history.csv")){
+            printf("Failed to save fault records.\n");
+            return 1;
+        }
+        printf("Fault records saved.\n");
+
+        if(!fault_export_csv(faults, fault_count, "data/fault_export.csv")){
+            printf("Failed to export fault records.\n");
+            return 1;
+        }
+        printf("Fault records exported.\n");
+
+        FaultCode loaded_faults[MAX_FAULTS];
+        size_t loaded_count = 0;
+
+        if(!fault_load_csv(loaded_faults, MAX_FAULTS, &loaded_count,
+                           "data/fault_history.csv")){
+            printf("Failed to load fault records.\n");
             return 1;
         }
 
-        printf("Fault %u | %s | %s | %s | Detected at: %lld\n",
-               fault->fault_id, fault->fault_code, fault->description,
-               fault->status == FAULT_STATUS_ACTIVE ? "ACTIVE" : "CLEARED",
-               (long long)fault->detected_at);
+        printf("Loaded fault records: %zu\n", loaded_count);
+        fault_print_all(loaded_faults, loaded_count);
+    }else{
+        printf("No new faults to save or export.\n");
     }
 
     if(!ecu_set_status(&ecuengine, diagnostic_status)){
