@@ -3,7 +3,8 @@
 #include "sensor.h"
 #include "diagnostic.h"
 #include "fault_code.h"
-#include "../data/file.h"
+#include "file.h"
+#include "report.h"
 
 int main(void){
     ECU ecuengine = {0};
@@ -39,15 +40,6 @@ int main(void){
     sensor.engine_rpm = read_engine_rpm();
     sensor.vehicle_speed = read_vehicle_speed();
 
-    printf("==========Sensor Data============\n");
-
-    printf("Engine Temperature: %.2f C\n", sensor.engine_temperature);
-    printf("Battery Voltage: %.2f V\n", sensor.battery_voltage);
-    printf("Engine RPM: %u RPM\n", sensor.engine_rpm);
-    printf("Vehicle Speed: %.2f km/h\n", sensor.vehicle_speed);
-
-    printf("=====================================\n");
-
     diagnostic_check_temperature(&sensor, &diagnostic);
     diagnostic_check_voltage(&sensor, &diagnostic);
 
@@ -76,9 +68,6 @@ int main(void){
         diagnostic_status = ECU_STATUS_WARNING;
     }
 
-    printf("Stored fault records: %zu\n", fault_code_count(fault_count));
-    fault_print_all(faults, fault_count);
-
     if(fault_count > 0){
         if(!fault_save_csv(faults, fault_count, "data/fault_history.csv")){
             printf("Failed to save fault records.\n");
@@ -102,7 +91,6 @@ int main(void){
         }
 
         printf("Loaded fault records: %zu\n", loaded_count);
-        fault_print_all(loaded_faults, loaded_count);
     }else{
         printf("No new faults to save or export.\n");
     }
@@ -112,32 +100,7 @@ int main(void){
         return 1;
     }
 
-    printf("ECU status updated successfully.\n");
-
-    ECUStatus currrent_status;
-
-    currrent_status = ecu_get_status(&ecuengine);
-
-    switch(currrent_status){
-
-        case ECU_STATUS_OK:
-            printf("ECU status: OK\n");
-            break;
-
-        case ECU_STATUS_WARNING:
-            printf("ECU status : Warning\n");
-            break;
-
-        case ECU_STATUS_FAULT:
-            printf("ECU status : FAULT\n");
-            break;
-
-        default:
-            printf("ECU status : Invalid\n");
-            break;
-    }
-
-    printf("ECU ID: %u\n", ecuengine.ecu_id);
+    report_generate(&ecuengine, &sensor, faults, fault_count);
 
     return 0;
 }
